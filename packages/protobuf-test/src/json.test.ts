@@ -545,6 +545,18 @@ void suite("JSON serialization", () => {
               "cannot encode message google.protobuf.Duration to JSON: nanos sign must match seconds sign",
           });
         });
+        void test("nanos out of range", () => {
+          for (const nanos of [1000000000, -1000000000]) {
+            const duration = create(DurationSchema, {
+              seconds: protoInt64.parse(0),
+              nanos,
+            });
+            assert.throws(() => toJson(DurationSchema, duration), {
+              message:
+                "cannot encode message google.protobuf.Duration to JSON: nanos must be between -999999999 and 999999999",
+            });
+          }
+        });
         void test("signed zero is disregarded", () => {
           assert.doesNotThrow(() =>
             toJson(

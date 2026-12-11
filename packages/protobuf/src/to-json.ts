@@ -819,6 +819,11 @@ function durationToJson(val: Duration) {
       `cannot encode message ${val.$typeName} to JSON: value out of range`,
     );
   }
+  if (Math.abs(nanos) > 999999999) {
+    throw new Error(
+      `cannot encode message ${val.$typeName} to JSON: nanos must be between -999999999 and 999999999`,
+    );
+  }
   if ((seconds > 0 && nanos < 0) || (seconds < 0 && nanos > 0)) {
     throw new Error(
       `cannot encode message ${val.$typeName} to JSON: nanos sign must match seconds sign`,
