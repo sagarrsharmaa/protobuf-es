@@ -98,4 +98,12 @@ void suite("durationFromMs()", () => {
     assert.strictEqual(Number(ts.seconds), -1);
     assert.strictEqual(ts.nanos, -800_000_000);
   });
+  void test("rounds fractional ms to whole nanos", () => {
+    const ts = durationFromMs(1.001);
+    assert.strictEqual(Number(ts.seconds), 0);
+    assert.strictEqual(ts.nanos, 1_001_000);
+    const carry = durationFromMs(-999.9999999999);
+    assert.strictEqual(Number(carry.seconds), -1);
+    assert.strictEqual(carry.nanos, 0);
+  });
 });

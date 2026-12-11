@@ -87,6 +87,14 @@ void suite("timestampFromMs()", () => {
     assert.strictEqual(Number(ts.seconds), -1);
     assert.strictEqual(ts.nanos, 0);
   });
+  void test("rounds fractional ms to whole nanos", () => {
+    const ts = timestampFromMs(1.001);
+    assert.strictEqual(Number(ts.seconds), 0);
+    assert.strictEqual(ts.nanos, 1_001_000);
+    const carry = timestampFromMs(999.9999999999);
+    assert.strictEqual(Number(carry.seconds), 1);
+    assert.strictEqual(carry.nanos, 0);
+  });
 });
 
 void suite("timestampFromDate()", () => {

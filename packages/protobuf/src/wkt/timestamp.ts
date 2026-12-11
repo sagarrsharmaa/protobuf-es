@@ -42,10 +42,16 @@ export function timestampDate(timestamp: Timestamp): Date {
  * Create a google.protobuf.Timestamp message from a Unix timestamp in milliseconds.
  */
 export function timestampFromMs(timestampMs: number): Timestamp {
-  const seconds = Math.floor(timestampMs / 1000);
+  let seconds = Math.floor(timestampMs / 1000);
+  // timestampMs can have a fraction, e.g. from performance.now()
+  let nanos = Math.round((timestampMs - seconds * 1000) * 1000000);
+  if (nanos === 1000000000) {
+    seconds++;
+    nanos = 0;
+  }
   return create(TimestampSchema, {
     seconds: protoInt64.parse(seconds),
-    nanos: (timestampMs - seconds * 1000) * 1000000,
+    nanos,
   });
 }
 

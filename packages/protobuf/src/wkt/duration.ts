@@ -23,8 +23,13 @@ import { protoInt64 } from "../proto-int64.js";
 export function durationFromMs(durationMs: number): Duration {
   const sign = durationMs < 0 ? -1 : 1;
   const absDurationMs = Math.abs(durationMs);
-  const absSeconds = Math.floor(absDurationMs / 1000);
-  const absNanos = (absDurationMs - absSeconds * 1000) * 1000000;
+  let absSeconds = Math.floor(absDurationMs / 1000);
+  // durationMs can have a fraction, e.g. from performance.now()
+  let absNanos = Math.round((absDurationMs - absSeconds * 1000) * 1000000);
+  if (absNanos === 1000000000) {
+    absSeconds++;
+    absNanos = 0;
+  }
   return create(DurationSchema, {
     seconds: protoInt64.parse(absSeconds * sign),
     nanos: absNanos === 0 ? 0 : absNanos * sign, // deliberately avoid signed 0 - it does not serialize
